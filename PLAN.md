@@ -1849,6 +1849,22 @@ saved YAML holds names as the formatters expect them, without pages.
     an `ARRAY OF CHAR`, not a rope, and `Relative`'s `..` loop.
     `make test` passes with the same checks as before (705 ok lines),
     and `make test-headless` passes (251 ok lines).
+15. **UTF-8 case mapping** (2026-12-10). `Besm2Text` is
+    pobesm2_fmt2's again: `FoldCI` is `RopesUtf8.Lower`, Unicode simple
+    lowercase mapping over UTF-8, in place of the Latin-1 `Lower`, as
+    the Ada besm2_fmt now sorts names (its PLAN.md §10; pobesm2_fmt2's
+    PLAN.md, "UTF-8 case mapping"). So "élan vital" sorts before
+    "“Quoted” Power", and "éclair" before "Élan". The programs link
+    the Ropes repo's `ropesutf8` and pounicode's `pounicode`, which
+    the GNUmakefile now checks for. `Besm2Entities`, which sorts with
+    `FoldCI` keys, is unchanged. `test/files.sh` covers it: it formats
+    pobesm2_fmt2's fixtures, now with `casefold-2e`, by both programs,
+    and with the old `Besm2Text` it fails there and on `synthetic-2e`.
+    Still ASCII, on purpose: `Besm2Rules.Lower` and
+    `Besm2Upgrade.Lower`, which match the rule tables' ASCII names and
+    the ASCII keywords of a Weapon Attack's details (`ACV`).
+    `make test` passes (707 ok lines), and so does `make test-headless`
+    (251).
 
 ### Testing
 

@@ -27,13 +27,14 @@ POCFLAGS := -OC
 FYAML_LIBS := $(shell pkg-config --libs libfyaml)
 LINK := $(foreach f,$(FYAML_LIBS),-link $(f))
 
-# The libraries, each installed by its own repo into POCLIBDIR: argparser
-# and ropes (make -f pocGNUmakefile install in ArgParser and Ropes),
-# polibfyaml and pofltk (make install).  None of their sources is copied
+# The libraries, each installed by its own repo into POCLIBDIR:
+# argparser, ropes and ropesutf8 (make -f pocGNUmakefile install in
+# ArgParser and Ropes), pounicode, polibfyaml and pofltk (make install).
+# ropesutf8 is built against pounicode, so install pounicode first.  None of their sources is copied
 # here.  POCLIBDIR doesn't follow PREFIX, which says where the programs
 # install.
 POCLIBDIR ?= $(HOME)/.local/lib/poc
-SHAREDLIBS := argparser ropes polibfyaml pofltk
+SHAREDLIBS := argparser ropes ropesutf8 pounicode polibfyaml pofltk
 LIBPATH := -library-path $(abspath $(POCLIBDIR))
 
 # The libraries this build takes are the ones in $(POCLIBDIR).  A library

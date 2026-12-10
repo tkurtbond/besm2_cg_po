@@ -227,8 +227,10 @@ players.
 You need poc, libfyaml (with `pkg-config`), FLTK 1.4, and these poc
 libraries installed in `~/.local/lib/poc` (`POCLIBDIR`):
 
-- argparser and ropes (`make -f pocGNUmakefile install` in ArgParser and
-  Ropes);
+- pounicode (`make install` in `~/Repos/Oberon/pounicode`), before
+  Ropes, whose ropesutf8 is built against it;
+- argparser, ropes and ropesutf8 (`make -f pocGNUmakefile install` in
+  ArgParser and Ropes);
 - polibfyaml and pofltk (`make install`).
 
 besm2_cg_po needs pofltk 0.2.0 or later (`Fl.PofltkApiVersion` 200): it
