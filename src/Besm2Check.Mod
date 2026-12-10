@@ -39,17 +39,6 @@ TYPE
 
 VAR label: Rope;   (* the entity's, for Say *)
 
-(* i's decimal digits, after r ("-" first if negative). *)
-PROCEDURE AddLong(VAR r: Rope; i: LONGINT);
-  VAR d: ARRAY 24 OF CHAR; n: INTEGER; s: ARRAY 2 OF CHAR;
-BEGIN
-  IF i < 0 THEN Besm2Text.Add(r, "-"); i := -i END;
-  n := 0;
-  REPEAT d[n] := CHR(ORD("0") + SHORT(i MOD 10)); i := i DIV 10; INC(n) UNTIL i = 0;
-  s[1] := 0X;
-  WHILE n > 0 DO DEC(n); s[0] := d[n]; Besm2Text.Add(r, s) END
-END AddLong;
-
 (* ---- Aliases ---- *)
 
 (* Every alias in n, a node of a document parsed with Fyaml.NoResolve,
@@ -155,7 +144,7 @@ PROCEDURE Range(m: Fyaml.Node; where: Rope; key: ARRAY OF CHAR; note: Note);
 BEGIN
   IF IntValue(m, key, i) & ((i < Low) OR (i > High)) THEN
     r := where; Besm2Text.Add(r, ": "); Besm2Text.Add(r, key); Besm2Text.Add(r, " ");
-    AddLong(r, i); Besm2Text.Add(r, " is outside ");
+    r := Ropes.Cat(r, Ropes.FromInt(i)); Besm2Text.Add(r, " is outside ");
     Besm2Text.AddInt(r, Low); Besm2Text.Add(r, ".."); Besm2Text.AddInt(r, High);
     note(Error, r)
   END

@@ -105,14 +105,6 @@ PROCEDURE Is(r: Rope; s: ARRAY OF CHAR): BOOLEAN;
 BEGIN RETURN Ropes.EqualString(r, s)
 END Is;
 
-(* Whether r ends with s. *)
-PROCEDURE Ends(r: Rope; s: ARRAY OF CHAR): BOOLEAN;
-  VAR n, m: LONGINT;
-BEGIN
-  n := Ropes.Length(r); m := 0; WHILE s[m] # 0X DO INC(m) END;
-  RETURN (n >= m) & Ropes.EqualString(Ropes.Substring(r, n - m, m), s)
-END Ends;
-
 (* Whether the window's title is Title then rest. *)
 PROCEDURE TitleIs(rest: ARRAY OF CHAR): BOOLEAN;
   VAR s: ARRAY 256 OF CHAR; r: Rope;
@@ -232,8 +224,8 @@ PROCEDURE Holds(b: FlBrowsers.Browser; line: INTEGER; s: ARRAY OF CHAR): BOOLEAN
 BEGIN
   IF (line < 1) OR (line > b.Count()) THEN RETURN FALSE END;
   b.GetText(line, text);
-  IF Ropes.Find(Rp(text), s, 0) < 0 THEN Out.String("    line: "); Out.String(text); Out.Ln END;
-  RETURN Ropes.Find(Rp(text), s, 0) >= 0
+  IF ~Ropes.ContainsPattern(Rp(text), s, 0) THEN Out.String("    line: "); Out.String(text); Out.Ln END;
+  RETURN Ropes.ContainsPattern(Rp(text), s, 0)
 END Holds;
 
 (* Chooses it in p's Choice, as the user does. *)
@@ -328,9 +320,9 @@ BEGIN
   before := tells;
   FlTest.Fill(W.derived[Ch.SV].entry, "lots");
   Check.Check((tells = before + 1) & ~e.sv.overridden & AllShown(), "text that isn't a number is refused, and said so");
-  Check.Check(Ends(told, "SV: a whole number. The computed number is used."), "naming the box");
+  Check.Check(Ropes.HasSuffix(told, "SV: a whole number. The computed number is used."), "naming the box");
   FlTest.Fill(W.statPoints[C.Soul].entry, "x");
-  Check.Check(Ends(told, "Soul's points: a whole number. The computed number is used."), "or the Stat");
+  Check.Check(Ropes.HasSuffix(told, "Soul's points: a whole number. The computed number is used."), "or the Stat");
   FlTest.Fill(W.derived[Ch.AR].entry, "3");
   Check.Check(e.ar.overridden & W.derived[Ch.AR].Visible(), "an override of AR shows it")
 END Editing;
@@ -656,7 +648,7 @@ BEGIN
   chosen := Rp("data/window.yaml");  (* a file that is there *)
   Pick(W.choosePdfItem);
   pdf := W.rulebookOption;
-  Check.Check((pdf # NIL) & (Ropes.Length(pdf) > 0) & (Ropes.Fetch(pdf, 0) = "/") & Ends(pdf, "/test/data/window.yaml"),
+  Check.Check((pdf # NIL) & (Ropes.Length(pdf) > 0) & (Ropes.Fetch(pdf, 0) = "/") & Ropes.HasSuffix(pdf, "/test/data/window.yaml"),
     "Rulebook > Choose PDF...: the file chosen, as an absolute path");
   typed := Rp("evince");
   Pick(W.viewerItem);

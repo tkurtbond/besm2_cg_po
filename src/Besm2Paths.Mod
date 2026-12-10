@@ -11,7 +11,7 @@ IMPORT Ropes, Platform;
 
 TYPE
   Rope = Ropes.Rope;
-  Parts = POINTER TO ARRAY OF Rope;
+  Parts = Ropes.Pieces;
 
 (* path's parts between "/"s, without empty ones and ".", each ".."
    taking out the part before it (one at the start of an absolute path
@@ -37,13 +37,10 @@ END Split;
 
 (* parts[from..n-1] joined by "/", after "/" if abs. *)
 PROCEDURE Join(parts: Parts; from, n: INTEGER; abs: BOOLEAN): Rope;
-  VAR r: Rope; i: INTEGER;
+  VAR r: Rope;
 BEGIN
-  IF abs THEN r := Ropes.FromString("/") ELSE r := NIL END;
-  FOR i := from TO n - 1 DO
-    IF i > from THEN r := Ropes.AppendChar(r, "/") END;
-    r := Ropes.Cat(r, parts[i])
-  END;
+  r := Ropes.Join(parts, from, n - from, "/");
+  IF abs THEN r := Ropes.PrependString("/", r) END;
   RETURN r
 END Join;
 

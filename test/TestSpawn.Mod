@@ -75,7 +75,7 @@ END Line;
    as "ppid 1 sid 2" holds: Field(s, 1) is 1, Field(s, 3) 2; -1 if
    none. *)
 PROCEDURE Field(s: Rope; word: INTEGER): INTEGER;
-  VAR pos: LONGINT; n: INTEGER; ch: CHAR;
+  VAR pos, next: LONGINT; ch: CHAR;
 BEGIN
   pos := 0;
   WHILE (word > 0) & (pos >= 0) DO
@@ -84,12 +84,9 @@ BEGIN
     DEC(word)
   END;
   IF (pos < 0) OR (pos >= Ropes.Length(s)) THEN RETURN -1 END;
-  n := 0; ch := Ropes.Fetch(s, pos);
+  ch := Ropes.Fetch(s, pos);
   IF (ch < "0") OR (ch > "9") THEN RETURN -1 END;
-  WHILE (pos < Ropes.Length(s)) & (Ropes.Fetch(s, pos) >= "0") & (Ropes.Fetch(s, pos) <= "9") DO
-    n := n * 10 + ORD(Ropes.Fetch(s, pos)) - ORD("0"); INC(pos)
-  END;
-  RETURN n
+  RETURN SHORT(Ropes.ParseInt(s, pos, next))
 END Field;
 
 (* Our children in state Z (zombies), by ps: its output's lines. *)

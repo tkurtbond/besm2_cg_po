@@ -1811,6 +1811,45 @@ saved YAML holds names as the formatters expect them, without pages.
     The menu bar keeps `Add`, since its labels are paths with shortcuts.
     Planted bug, caught: FillChoice back on `Add`.
 
+14. **Ropes' Phase E1 helpers** (2026-12-10). `Besm2Text`,
+    `Besm2Hmm` and `Besm2RawMs` are pobesm2_fmt2's again: they use
+    the helpers Ropes took over from these programs and the others that
+    use it (Ropes' PLAN.md, Phase E1). `Besm2Text` keeps its API, but
+    most of it is now a thin wrapper: `Add` is `Ropes.AppendString`,
+    `Int` and `AddInt` use `Ropes.FromInt`, `DisplayLength` is
+    `Ropes.Utf8Length`, `Trim` is `Ropes.TrimSet` with its own four
+    blanks (not form feed), `Join` is `Ropes.Join`, `SortCI` is
+    `Ropes.Sort` with `LessCI` (stable, as before; it folds on each
+    comparison now, which a handful of items doesn't notice), `Chars` is
+    `Ropes.ToChars`, and `String` and `Items` are `Ropes.Chars` and
+    `Ropes.Pieces`. `Trim` still returns `r` itself when there is
+    nothing to strip, as `TestText` checks: `Ropes.Substring` now
+    returns the whole of a leaf as itself, not a copy (Ropes' PLAN.md,
+    Phase E1.4), so `TrimSet` does too. `Besm2Hmm.AllOneLine` and
+    `Besm2RawMs.SpaceToNewline` use `Ropes.Translate` with a
+    `Ropes.Mapping` set up in the module body, not `Map` with
+    `NewlineToBlank`. `Besm2Layout.Pad` is `Ropes.PadLeftMeasured` or
+    `PadRightMeasured` with `Ropes.Utf8Length`, and `WordWrap` copies
+    `Ropes.WrapSet` with its own `breaks` (space, tab, LF and CR, not
+    form feed, which `Ropes.Wrap`'s `Whitespace` has) into the
+    `Besm2Text.List`; both were added to Ropes for this. Kept:
+    `Lower`/`FoldCI`/`LessCI`, the Ada version's Latin-1 folding,
+    which `Ropes.LowercaseAscii` isn't.
+    Here too: `Besm2Check.AddLong` is gone for `Ropes.FromInt`, which
+    also gets MIN(LONGINT) right; `Besm2Paths.Join` is `Ropes.Join`;
+    `Besm2Viewer.FileUrl` and `DocPath` build with a `Ropes.Builder`
+    from a `ToChars` copy, not a `Fetch` and an `AppendChar` per
+    character, and `DocPath` and `IsOkular` test their prefix with
+    `HasPrefix`, `IsOkular` its digits with `IndexSet`. In the tests,
+    `TestWindow.Ends` is `Ropes.HasSuffix`, `Holds` uses
+    `ContainsPattern`, `TestSpawn.Field` and `TestViewer.PidOf` read
+    their number with `ParseInt` (after checking for a digit, since
+    `ParseInt` takes a sign), and `TestViewer.CommandIs` uses a
+    `Builder`. Kept: `Besm2Upgrade.Number` and `Prefix`, which work on
+    an `ARRAY OF CHAR`, not a rope, and `Relative`'s `..` loop.
+    `make test` passes with the same checks as before (705 ok lines),
+    and `make test-headless` passes (251 ok lines).
+
 ### Testing
 
 - `make test` (no display): `TestRules`, `TestCalc`, `TestFiles`,

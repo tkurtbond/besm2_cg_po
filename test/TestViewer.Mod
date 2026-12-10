@@ -90,16 +90,15 @@ END ArgsOf;
 
 (* The record's pid, -1 if none. *)
 PROCEDURE PidOf(record: Rope): INTEGER;
-  VAR pos: LONGINT; n: INTEGER;
+  VAR pos, next: LONGINT; n: INTEGER; ch: CHAR;
 BEGIN
   n := -1; pos := Ropes.Find(record, "pid ", 0);
   (* "ppid " comes first; the pid line starts a line. *)
   WHILE (pos > 0) & (Ropes.Fetch(record, pos - 1) # 0AX) DO pos := Ropes.Find(record, "pid ", pos + 1) END;
   IF pos >= 0 THEN
     INC(pos, 4); n := 0;
-    WHILE (pos < Ropes.Length(record)) & (Ropes.Fetch(record, pos) >= "0") & (Ropes.Fetch(record, pos) <= "9") DO
-      n := n * 10 + ORD(Ropes.Fetch(record, pos)) - ORD("0"); INC(pos)
-    END
+    IF pos < Ropes.Length(record) THEN ch := Ropes.Fetch(record, pos) ELSE ch := 0X END;
+    IF (ch >= "0") & (ch <= "9") THEN n := SHORT(Ropes.ParseInt(record, pos, next)) END
   END;
   RETURN n
 END PidOf;
@@ -133,14 +132,14 @@ END NoViewer;
 
 (* Whether a's arguments, joined by blanks with each in <>, are want. *)
 PROCEDURE CommandIs(VAR a: Besm2Spawn.Args; want: ARRAY OF CHAR): BOOLEAN;
-  VAR r: Rope; i: INTEGER;
+  VAR b: Ropes.Builder; i: INTEGER;
 BEGIN
-  r := NIL;
+  Ropes.StartBuilder(b);
   FOR i := 0 TO Besm2Spawn.Count(a) - 1 DO
-    IF i > 0 THEN r := Ropes.AppendChar(r, " ") END;
-    r := Ropes.AppendChar(r, "<"); r := Ropes.Cat(r, Besm2Spawn.Arg(a, i)); r := Ropes.AppendChar(r, ">")
+    IF i > 0 THEN Ropes.PutChar(b, " ") END;
+    Ropes.PutChar(b, "<"); Ropes.PutRope(b, Besm2Spawn.Arg(a, i)); Ropes.PutChar(b, ">")
   END;
-  RETURN Ropes.EqualString(r, want)
+  RETURN Ropes.EqualString(Ropes.Built(b), want)
 END CommandIs;
 
 (* Appends s and a newline to r. *)

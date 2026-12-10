@@ -209,20 +209,21 @@ END HexChar;
    "'" not "%27", so a URL encoded more than this opens the PDF again
    in a new tab (PLAN.md, "Findings"). *)
 PROCEDURE FileUrl*(pdf: Rope): Rope;
-  VAR r: Rope; i: LONGINT; ch: CHAR;
+  VAR b: Ropes.Builder; s: Ropes.Chars; i: LONGINT; ch: CHAR;
 BEGIN
-  r := Ropes.FromString("file://");
+  Ropes.StartBuilder(b); Ropes.PutString(b, "file://");
+  s := Ropes.ToChars(pdf);
   FOR i := 0 TO Ropes.Length(pdf) - 1 DO
-    ch := Ropes.Fetch(pdf, i);
+    ch := s[i];
     IF (ch >= " ") & (ch # 7FX) & (ch # "%") & (ch # "#") & (ch # "?") THEN
-      r := Ropes.AppendChar(r, ch)
+      Ropes.PutChar(b, ch)
     ELSE
-      r := Ropes.AppendChar(r, "%");
-      r := Ropes.AppendChar(r, HexChar(ORD(ch) DIV 16));
-      r := Ropes.AppendChar(r, HexChar(ORD(ch) MOD 16))
+      Ropes.PutChar(b, "%");
+      Ropes.PutChar(b, HexChar(ORD(ch) DIV 16));
+      Ropes.PutChar(b, HexChar(ORD(ch) MOD 16))
     END
   END;
-  RETURN r
+  RETURN Ropes.Built(b)
 END FileUrl;
 
 (* The value of hex digit ch, -1 if it isn't one. *)
@@ -240,21 +241,22 @@ END HexDigit;
 (* doc as a path: a file: URL's path, percent-decoded; anything else as
    it is. *)
 PROCEDURE DocPath(doc: Rope): Rope;
-  VAR r: Rope; i, len: LONGINT; ch: CHAR; hi, lo: INTEGER;
+  VAR b: Ropes.Builder; s: Ropes.Chars; i, len: LONGINT; ch: CHAR; hi, lo: INTEGER;
 BEGIN
-  IF Ropes.Find(doc, "file://", 0) # 0 THEN RETURN doc END;
-  r := NIL; len := Ropes.Length(doc); i := 7;
+  IF ~Ropes.HasPrefix(doc, "file://") THEN RETURN doc END;
+  Ropes.StartBuilder(b);
+  s := Ropes.ToChars(doc); len := Ropes.Length(doc); i := 7;
   WHILE i < len DO
-    ch := Ropes.Fetch(doc, i);
+    ch := s[i];
     hi := -1; lo := -1;
     IF (ch = "%") & (i + 2 < len) THEN
-      hi := HexDigit(Ropes.Fetch(doc, i + 1)); lo := HexDigit(Ropes.Fetch(doc, i + 2))
+      hi := HexDigit(s[i + 1]); lo := HexDigit(s[i + 2])
     END;
-    IF (hi >= 0) & (lo >= 0) THEN r := Ropes.AppendChar(r, CHR(hi * 16 + lo)); INC(i, 3)
-    ELSE r := Ropes.AppendChar(r, ch); INC(i)
+    IF (hi >= 0) & (lo >= 0) THEN Ropes.PutChar(b, CHR(hi * 16 + lo)); INC(i, 3)
+    ELSE Ropes.PutChar(b, ch); INC(i)
     END
   END;
-  RETURN r
+  RETURN Ropes.Built(b)
 END DocPath;
 
 (* The first string in out, gdbus's print of a GVariant tuple, such as
@@ -299,16 +301,12 @@ END GdbusCall;
 (* Whether name is an okular's on the bus: org.kde.okular (started
    --unique) or org.kde.okular-PID; not its Instance_ alias. *)
 PROCEDURE IsOkular(name: Rope): BOOLEAN;
-  VAR i: LONGINT; ok: BOOLEAN;
+  VAR digits: Ropes.CharSet;
 BEGIN
-  ok := Ropes.EqualString(name, OkularIface);
-  IF ~ok & (Ropes.Find(name, "org.kde.okular-", 0) = 0) & (Ropes.Length(name) > 15) THEN
-    ok := TRUE;
-    FOR i := 15 TO Ropes.Length(name) - 1 DO
-      IF (Ropes.Fetch(name, i) < "0") OR (Ropes.Fetch(name, i) > "9") THEN ok := FALSE END
-    END
-  END;
-  RETURN ok
+  IF Ropes.EqualString(name, OkularIface) THEN RETURN TRUE END;
+  Ropes.MakeCharSet("0123456789", digits);
+  RETURN Ropes.HasPrefix(name, "org.kde.okular-") & (Ropes.Length(name) > 15)
+    & (Ropes.IndexSet(name, digits, FALSE, 15) < 0)
 END IsOkular;
 
 (* Tab number tab's object in an okular: /okular, /okular2, ... *)
