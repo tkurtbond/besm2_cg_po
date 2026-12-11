@@ -71,7 +71,7 @@ BEGIN IF isText THEN RETURN Text(text) ELSE RETURN Int(i) END
 END IntOr;
 
 PROCEDURE Strings(l: Besm2Text.List): Node;
-  VAR seq: Node; i: INTEGER;
+  VAR seq: Node; i: LONGINT;
 BEGIN
   seq := d.CreateSequence();
   FOR i := 0 TO l.n - 1 DO seq.Append(Text(l.items[i])) END;

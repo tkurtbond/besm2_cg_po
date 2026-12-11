@@ -245,7 +245,7 @@ BEGIN
 END ProcessOne;
 
 PROCEDURE Main;
-  VAR p: ArgParser.Parser; e: Platform.ErrorCode; path: Besm2Text.String; i: INTEGER; msg: Rope;
+  VAR p: ArgParser.Parser; e: Platform.ErrorCode; path: Besm2Text.String; i: LONGINT; msg: Rope;
 BEGIN
   check := FALSE; fill := FALSE; upgrade := FALSE; failed := FALSE; campaignFile := NIL; campaign := NIL;
   p := Besm2Cli.NewParser(Program, "besm2_calc_po [options] [files...]");

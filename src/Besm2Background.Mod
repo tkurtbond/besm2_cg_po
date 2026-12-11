@@ -78,7 +78,7 @@ END Modified;
 (* The notes listed again, line line selected (0: none) and in the
    input. *)
 PROCEDURE ShowNotes(line: INTEGER);
-  VAR i: INTEGER; s: Besm2Text.String;
+  VAR i: LONGINT; s: Besm2Text.String;
 BEGIN
   notes.Clear;
   FOR i := 0 TO entity.notes.n - 1 DO s := Besm2Text.Chars(entity.notes.items[i]); notes.Add(s^) END;
@@ -98,8 +98,8 @@ END NotesAction;
 
 (* The notes again, line skip (from 1) left out, and text put at line
    at (0: none; beyond the last: last). *)
-PROCEDURE Rebuild(skip, at: INTEGER; text: Rope);
-  VAR old: Besm2Text.List; i: INTEGER;
+PROCEDURE Rebuild(skip, at: LONGINT; text: Rope);
+  VAR old: Besm2Text.List; i: LONGINT;
 BEGIN
   old := entity.notes; Besm2Text.Clear(entity.notes);
   FOR i := 0 TO old.n - 1 DO
@@ -120,7 +120,7 @@ BEGIN
     text := InputText(noteIn);
     IF text = NIL THEN tell(Ropes.FromString("Type the note first.")); RETURN END
   END;
-  IF w = addNote THEN Rebuild(0, entity.notes.n + 1, text); line := entity.notes.n
+  IF w = addNote THEN Rebuild(0, entity.notes.n + 1, text); line := SHORT(entity.notes.n)
   ELSIF line = 0 THEN tell(Ropes.FromString("Choose a note first.")); RETURN
   ELSIF w = changeNote THEN Rebuild(line, line, text)
   ELSE Rebuild(line, 0, NIL); line := 0

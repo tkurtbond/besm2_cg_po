@@ -618,7 +618,7 @@ BEGIN
   IF s.levelIsText THEN level := 0 ELSE levelText := NIL END;
   Strings(m, "specialisations", s.hasSpecialisations, s.specialisations);
   h := House(e, name);
-  C.InitSkill(s, Lookup(R.Skill, -1, name), h, level, s.specialisations.n);
+  C.InitSkill(s, Lookup(R.Skill, -1, name), h, level, SHORT(s.specialisations.n));
   s.name := name; s.levelText := levelText;
   s.fPoints := Int(m, "points"); s.listed := Listed(m, "points"); s.unpriced := FALSE;
   s.extra := Extras(m, SkillKeys);
@@ -1202,14 +1202,14 @@ END RemoveDefect;
 (* The specialisations of a Skill set from specs, each trimmed, blanks
    dropped; the key is saved if it was, or if there are any. *)
 PROCEDURE SetSpecs(s: Skill; specs: Besm2Text.List);
-  VAR i: INTEGER; r: Rope;
+  VAR i: LONGINT; r: Rope;
 BEGIN
   Besm2Text.Clear(s.specialisations);
   FOR i := 0 TO specs.n - 1 DO
     r := Besm2Text.Trim(specs.items[i]);
     IF r # NIL THEN Besm2Text.Append(s.specialisations, r) END
   END;
-  s.specs := s.specialisations.n;
+  s.specs := SHORT(s.specialisations.n);
   s.hasSpecialisations := s.hasSpecialisations OR (s.specs > 0)
 END SetSpecs;
 
